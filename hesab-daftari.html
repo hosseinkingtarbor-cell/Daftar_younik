@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="حساب دفتری" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>حساب دفتری مغازه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jalaali-js@1.2.7/dist/jalaali.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #111827;
+      --card2: #1a2332;
+      --border: #1f2a3a;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --primary: #22d3ee;
+      --primary-dark: #0891b2;
+      --success: #34d399;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100%;
+      overscroll-behavior: none;
+    }
+    body {
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+    .app-header {
+      position: sticky; top: 0; z-index: 50;
+      background: linear-gradient(180deg, #0f172a 0%, rgba(15,23,42,0.95) 100%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px calc(12px + env(safe-area-inset-top));
+      padding-top: calc(14px + env(safe-area-inset-top));
+    }
+    .app-header h1 {
+      margin: 0; font-size: 1.25rem; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .app-header .sub {
+      font-size: 0.8rem; color: var(--muted); margin-top: 2px;
+    }
+    .container { padding: 16px; max-width: 640px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 0.95rem; font-weight: 600; margin: 0 0 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px;
+    }
+    .stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .stat {
+      background: var(--card2);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat .label { font-size: 0.75rem; color: var(--muted); }
+    .stat .value { font-size: 1.15rem; font-weight: 700; margin-top: 4px; direction: ltr; }
+    .stat.income .value { color: var(--success); }
+    .stat.expense .value { color: var(--danger); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 12px;
+      padding: 12px 16px;
+      font-family: inherit; font-size: 0.95rem; font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #22d3ee, #06b6d4); color: #0b1220; }
+    .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(248,113,113,0.15); color: var(--danger); border: 1px solid rgba(248,113,113,0.3); }
+    .btn-success { background: rgba(52,211,153,0.15); color: var(--success); border: 1px solid rgba(52,211,153,0.3); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; border-radius: 10px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(15,23,42,0.95);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 100;
+    }
+    .nav button {
+      background: none; border: none; color: var(--muted);
+      font-family: inherit; font-size: 0.7rem;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 6px 12px; cursor: pointer;
+    }
+    .nav button.active { color: var(--primary); }
+    .nav button svg { width: 22px; height: 22px; }
+    .page { display: none; }
+    .page.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .list { list-style: none; padding: 0; margin: 0; }
+    .list-item {
+      background: var(--card2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px;
+    }
+    .list-item .info { flex: 1; min-width: 0; }
+    .list-item .name { font-weight: 600; font-size: 0.95rem; }
+    .list-item .meta { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .list-item .amount { font-weight: 700; direction: ltr; white-space: nowrap; }
+    .list-item .amount.plus { color: var(--success); }
+    .list-item .amount.minus { color: var(--danger); }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34,211,238,0.15);
+      color: var(--primary);
+    }
+    .empty {
+      text-align: center; padding: 40px 20px; color: var(--muted);
+    }
+    .empty svg { width: 48px; height: 48px; opacity: 0.4; margin-bottom: 12px; }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      z-index: 200; display: none; align-items: flex-end; justify-content: center;
+      padding: 0;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: 20px 20px 0 0;
+      width: 100%; max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.1rem; }
+    .close-btn {
+      background: var(--card2); border: none; color: var(--muted);
+      width: 36px; height: 36px; border-radius: 50%;
+      font-size: 1.2rem; cursor: pointer;
+    }
+    .tabs {
+      display: flex; gap: 6px; margin-bottom: 14px;
+      background: var(--card2); padding: 4px; border-radius: 12px;
+    }
+    .tabs button {
+      flex: 1; border: none; background: transparent; color: var(--muted);
+      padding: 10px; border-radius: 10px; font-family: inherit; font-weight: 600;
+      font-size: 0.9rem; cursor: pointer;
+    }
+    .tabs button.active { background: var(--primary); color: #0b1220; }
+    .chart-wrap { position: relative; height: 220px; }
+    .search-box { margin-bottom: 12px; }
+    .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .toast {
+      position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: white; padding: 12px 20px;
+      border-radius: 12px; font-size: 0.9rem; z-index: 300;
+      opacity: 0; transition: opacity 0.3s; pointer-events: none;
+      box-shadow: var(--shadow); max-width: 90%;
+    }
+    .toast.show { opacity: 1; }
+    .customer-balance { font-size: 0.85rem; }
+    .customer-balance.debt { color: var(--danger); }
+    .customer-balance.credit { color: var(--success); }
+    .filter-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-row select { flex: 1; min-width: 120px; }
+    #pdf-area {
+      position: absolute; left: -9999px; top: 0;
+      width: 800px; background: white; color: #111; padding: 32px;
+      font-family: 'Vazirmatn', sans-serif; direction: rtl;
+    }
+    .fab {
+      position: fixed;
+      bottom: calc(90px + env(safe-area-inset-bottom));
+      left: 20px;
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22d3ee, #06b6d4);
+      color: #0b1220;
+      border: none;
+      font-size: 1.8rem;
+      box-shadow: 0 8px 24px rgba(34,211,238,0.4);
+      z-index: 90;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .section-note { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <h1>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      حساب دفتری
+    </h1>
+    <div class="sub">تاریخ امروز: <span id="today-date">—</span></div>
+  </header>
+
+  <div class="container">
+    <!-- صفحه اصلی -->
+    <div id="page-home" class="page active">
+      <div class="card">
+        <div class="card-title">خلاصه امروز</div>
+        <div class="stats">
+          <div class="stat income">
+            <div class="label">فروش امروز</div>
+            <div class="value" id="today-sales">۰</div>
+          </div>
+          <div class="stat">
+            <div class="label">تعداد تراکنش</div>
+            <div class="value" id="today-count">۰</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>فروش ماه جاری</span>
+          <span class="badge" id="current-month-label">—</span>
+        </div>
+        <div class="stats">
+          <div class="stat income">
+            <div class="label">مجموع فروش</div>
+            <div class="value" id="month-sales">۰</div>
+          </div>
+          <div class="stat">
+            <div class="label">تعداد فروش</div>
+            <div class="value" id="month-count">۰</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">نمودار فروش ۷ روز اخیر</div>
+        <div class="chart-wrap">
+          <canvas id="chart-week"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">آخرین تراکنش‌ها</div>
+        <ul class="list" id="recent-list"></ul>
+      </div>
+    </div>
+
+    <!-- مشتریان -->
+    <div id="page-customers" class="page">
+      <div class="search-box">
+        <input type="search" id="customer-search" placeholder="جستجوی مشتری..." />
+      </div>
+      <button class="btn btn-primary btn-block" onclick="openCustomerModal()">
+        + افزودن مشتری جدید
+      </button>
+      <ul class="list" id="customers-list" style="margin-top:14px"></ul>
+    </div>
+
+    <!-- تراکنش‌ها -->
+    <div id="page-tx" class="page">
+      <div class="filter-row">
+        <select id="filter-customer">
+          <option value="">همه مشتریان</option>
+        </select>
+        <select id="filter-month">
+          <option value="">همه ماه‌ها</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="openTxModal()">
+        + ثبت فروش / تراکنش
+      </button>
+      <ul class="list" id="tx-list" style="margin-top:14px"></ul>
+    </div>
+
+    <!-- گزارش و PDF -->
+    <div id="page-report" class="page">
+      <div class="card">
+        <div class="card-title">خروجی ماهانه PDF</div>
+        <p class="section-note">گزارش کامل فروش‌های یک ماه را به صورت PDF ذخیره کنید.</p>
+        <div class="form-group">
+          <label>انتخاب ماه</label>
+          <select id="report-month"></select>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="generateMonthlyPDF()">
+          دانلود PDF ماهانه
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-title">نمودار فروش ماهانه</div>
+        <div class="chart-wrap">
+          <canvas id="chart-months"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">پشتیبان‌گیری و بازیابی</div>
+        <p class="section-note">
+          تمام اطلاعات فقط روی همین دستگاه ذخیره می‌شود. اگر گوشی عوض می‌کنید، حتماً قبل از آن خروجی بگیرید و روی دستگاه جدید وارد کنید.
+        </p>
+        <div class="actions" style="flex-direction:column; gap:10px;">
+          <button class="btn btn-success btn-block" onclick="exportJSON()">
+            ⬇ دانلود پشتیبان کامل (JSON)
+          </button>
+          <button class="btn btn-secondary btn-block" onclick="importJSON()">
+            ⬆ بازیابی از فایل پشتیبان
+          </button>
+          <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="handleImport(event)" />
+        </div>
+        <p class="section-note" style="margin-top:12px; font-size:0.75rem;">
+          فایل پشتیبان شامل همه مشتریان و تراکنش‌هاست. آن را در جای امنی نگه دارید.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ناوبری پایین -->
+  <nav class="nav">
+    <button class="active" data-page="home" onclick="switchPage('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      خانه
+    </button>
+    <button data-page="customers" onclick="switchPage('customers')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      مشتریان
+    </button>
+    <button data-page="tx" onclick="switchPage('tx')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      تراکنش‌ها
+    </button>
+    <button data-page="report" onclick="switchPage('report')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      گزارش
+    </button>
+  </nav>
+
+  <!-- FAB -->
+  <button class="fab" onclick="openTxModal()" title="ثبت سریع">+</button>
+
+  <!-- مودال مشتری -->
+  <div class="modal-overlay" id="modal-customer">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="customer-modal-title">افزودن مشتری</h2>
+        <button class="close-btn" onclick="closeModal('modal-customer')">×</button>
+      </div>
+      <input type="hidden" id="edit-customer-id" />
+      <div class="form-group">
+        <label>نام مشتری *</label>
+        <input type="text" id="customer-name" placeholder="مثال: آقای رضایی" />
+      </div>
+      <div class="form-group">
+        <label>شماره تماس</label>
+        <input type="tel" id="customer-phone" placeholder="۰۹۱۲..." inputmode="tel" />
+      </div>
+      <div class="form-group">
+        <label>توضیحات</label>
+        <textarea id="customer-note" placeholder="آدرس یا یادداشت..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveCustomer()">ذخیره مشتری</button>
+    </div>
+  </div>
+
+  <!-- مودال تراکنش -->
+  <div class="modal-overlay" id="modal-tx">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="tx-modal-title">ثبت فروش</h2>
+        <button class="close-btn" onclick="closeModal('modal-tx')">×</button>
+      </div>
+      <input type="hidden" id="edit-tx-id" />
+      <div class="form-group">
+        <label>مشتری *</label>
+        <select id="tx-customer"></select>
+      </div>
+      <div class="form-group">
+        <label>مبلغ (تومان) *</label>
+        <input type="text" id="tx-amount" placeholder="مثلاً ۵۰۰٬۰۰۰" inputmode="numeric" />
+      </div>
+      <div class="form-group">
+        <label>جنس فروخته‌شده *</label>
+        <input type="text" id="tx-item" placeholder="مثال: کفش ورزشی، برنج ۱۰ کیلویی..." />
+      </div>
+      <div class="form-group">
+        <label>توضیحات بیشتر</label>
+        <textarea id="tx-desc" placeholder="رنگ، سایز، شرایط پرداخت و ..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>تاریخ شمسی (خودکار)</label>
+        <input type="text" id="tx-date" placeholder="۱۴۰۴/۰۹/۱۲" />
+        <div class="section-note" style="margin-top:6px">به صورت خودکار تاریخ امروز پر می‌شود. در صورت نیاز می‌توانید تغییر دهید (فرمت: سال/ماه/روز)</div>
+      </div>
+      <div class="form-group">
+        <label>نوع</label>
+        <div class="tabs">
+          <button type="button" class="active" data-type="sale" onclick="setTxType(this)">فروش</button>
+          <button type="button" data-type="payment" onclick="setTxType(this)">دریافت بدهی</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveTx()">ذخیره تراکنش</button>
+    </div>
+  </div>
+
+  <!-- مودال جزئیات مشتری -->
+  <div class="modal-overlay" id="modal-customer-detail">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="detail-customer-name">—</h2>
+        <button class="close-btn" onclick="closeModal('modal-customer-detail')">×</button>
+      </div>
+      <div id="detail-customer-info"></div>
+      <div class="actions" style="margin:12px 0; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="openTxModalForCustomer()">ثبت فروش</button>
+        <button class="btn btn-success btn-sm" onclick="generateCustomerPDF()">خروجی PDF مشتری</button>
+        <button class="btn btn-secondary btn-sm" onclick="editCurrentCustomer()">ویرایش</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCurrentCustomer()">حذف</button>
+      </div>
+      <div class="card-title" style="margin-top:8px">تراکنش‌های این مشتری</div>
+      <ul class="list" id="detail-tx-list"></ul>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div id="pdf-area"></div>
+
+  <script>
+    // ========== Utilities ==========
+    const STORAGE_KEY = 'hesab_daftari_v1';
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { customers: [], transactions: [] };
+        return JSON.parse(raw);
+      } catch (e) {
+        return { customers: [], transactions: [] };
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    let db = loadData();
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function toPersianDigits(str) {
+      return String(str).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function toEnglishDigits(str) {
+      return String(str)
+        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    }
+
+    function formatMoney(n) {
+      const num = Math.round(Number(n) || 0);
+      return toPersianDigits(num.toLocaleString('en-US')) + ' ت';
+    }
+
+    function formatMoneyPlain(n) {
+      const num = Math.round(Number(n) || 0);
+      return toPersianDigits(num.toLocaleString('en-US'));
+    }
+
+    // Shamsi helpers using jalaali-js
+    function todayJalaali() {
+      const g = new Date();
+      return jalaali.toJalaali(g.getFullYear(), g.getMonth() + 1, g.getDate());
+    }
+
+    function jalaaliToString(j) {
+      const y = j.jy, m = String(j.jm).padStart(2, '0'), d = String(j.jd).padStart(2, '0');
+      return `${y}/${m}/${d}`;
+    }
+
+    function parseJalaali(str) {
+      if (!str || !str.trim()) return todayJalaali();
+      const clean = toEnglishDigits(str.trim()).replace(/-/g, '/');
+      const parts = clean.split('/').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return todayJalaali();
+      return { jy: parts[0], jm: parts[1], jd: parts[2] };
+    }
+
+    function jalaaliLabel(j) {
+      const months = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+      return toPersianDigits(`${j.jd} ${months[j.jm - 1]} ${j.jy}`);
+    }
+
+    function monthKey(j) {
+      return `${j.jy}-${String(j.jm).padStart(2, '0')}`;
+    }
+
+    function monthName(key) {
+      const [y, m] = key.split('-').map(Number);
+      const months = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+      return toPersianDigits(`${months[m - 1]} ${y}`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // ========== Navigation ==========
+    function switchPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+      document.querySelectorAll('.nav button').forEach(b => {
+        b.classList.toggle('active', b.dataset.page === name);
+      });
+      if (name === 'customers') renderCustomers();
+      if (name === 'tx') renderTransactions();
+      if (name === 'report') populateReportMonths();
+      if (name === 'home') renderHome();
+    }
+
+    // ========== Customers ==========
+    let currentDetailCustomerId = null;
+
+    function openCustomerModal(id = null) {
+      document.getElementById('edit-customer-id').value = id || '';
+      document.getElementById('customer-modal-title').textContent = id ? 'ویرایش مشتری' : 'افزودن مشتری';
+      if (id) {
+        const c = db.customers.find(x => x.id === id);
+        document.getElementById('customer-name').value = c?.name || '';
+        document.getElementById('customer-phone').value = c?.phone || '';
+        document.getElementById('customer-note').value = c?.note || '';
+      } else {
+        document.getElementById('customer-name').value = '';
+        document.getElementById('customer-phone').value = '';
+        document.getElementById('customer-note').value = '';
+      }
+      document.getElementById('modal-customer').classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function saveCustomer() {
+      const name = document.getElementById('customer-name').value.trim();
+      if (!name) { showToast('نام مشتری الزامی است'); return; }
+      const id = document.getElementById('edit-customer-id').value;
+      const phone = document.getElementById('customer-phone').value.trim();
+      const note = document.getElementById('customer-note').value.trim();
+      if (id) {
+        const c = db.customers.find(x => x.id === id);
+        if (c) { c.name = name; c.phone = phone; c.note = note; }
+      } else {
+        db.customers.push({ id: uid(), name, phone, note, createdAt: Date.now() });
+      }
+      saveData(db);
+      closeModal('modal-customer');
+      renderCustomers();
+      populateCustomerSelects();
+      showToast('مشتری ذخیره شد');
+    }
+
+    function getCustomerBalance(customerId) {
+      const txs = db.transactions.filter(t => t.customerId === customerId);
+      let balance = 0;
+      txs.forEach(t => {
+        if (t.type === 'sale') balance += Number(t.amount) || 0;
+        else if (t.type === 'payment') balance -= Number(t.amount) || 0;
+      });
+      return balance; // positive = customer owes shop
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById('customer-search')?.value || '').trim().toLowerCase();
+      let list = [...db.customers].sort((a, b) => a.name.localeCompare(b.name, 'fa'));
+      if (q) list = list.filter(c => c.name.toLowerCase().includes(q) || (c.phone || '').includes(q));
+      const ul = document.getElementById('customers-list');
+      if (!list.length) {
+        ul.innerHTML = `<div class="empty"><div>مشتری‌ای ثبت نشده</div><div style="font-size:0.85rem;margin-top:6px">اولین مشتری را اضافه کنید</div></div>`;
+        return;
+      }
+      ul.innerHTML = list.map(c => {
+        const bal = getCustomerBalance(c.id);
+        const balClass = bal > 0 ? 'debt' : (bal < 0 ? 'credit' : '');
+        const balText = bal > 0 ? `بدهکار: ${formatMoney(bal)}` : (bal < 0 ? `بستانکار: ${formatMoney(-bal)}` : 'تسویه');
+        return `<li class="list-item" onclick="showCustomerDetail('${c.id}')">
+          <div class="info">
+            <div class="name">${escapeHtml(c.name)}</div>
+            <div class="meta">${c.phone ? toPersianDigits(c.phone) : 'بدون شماره'} · <span class="customer-balance ${balClass}">${balText}</span></div>
+          </div>
+        </li>`;
+      }).join('');
+    }
+
+    function showCustomerDetail(id) {
+      currentDetailCustomerId = id;
+      const c = db.customers.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('detail-customer-name').textContent = c.name;
+      const bal = getCustomerBalance(id);
+      const balText = bal > 0 ? `بدهکار: ${formatMoney(bal)}` : (bal < 0 ? `بستانکار: ${formatMoney(-bal)}` : 'تسویه کامل');
+      document.getElementById('detail-customer-info').innerHTML = `
+        <div class="meta" style="margin-bottom:8px">${c.phone ? 'تلفن: ' + toPersianDigits(c.phone) : ''}</div>
+        <div class="meta" style="margin-bottom:8px">${c.note ? escapeHtml(c.note) : ''}</div>
+        <div style="font-weight:700;font-size:1.05rem">${balText}</div>
+      `;
+      const txs = db.transactions.filter(t => t.customerId === id).sort((a, b) => b.timestamp - a.timestamp);
+      const ul = document.getElementById('detail-tx-list');
+      if (!txs.length) {
+        ul.innerHTML = '<div class="empty" style="padding:20px">تراکنشی ندارد</div>';
+      } else {
+        ul.innerHTML = txs.map(t => txListItem(t)).join('');
+      }
+      document.getElementById('modal-customer-detail').classList.add('show');
+    }
+
+    function editCurrentCustomer() {
+      closeModal('modal-customer-detail');
+      openCustomerModal(currentDetailCustomerId);
+    }
+
+    function deleteCurrentCustomer() {
+      if (!confirm('آیا از حذف این مشتری و همه تراکنش‌هایش مطمئنید؟')) return;
+      db.customers = db.customers.filter(c => c.id !== currentDetailCustomerId);
+      db.transactions = db.transactions.filter(t => t.customerId !== currentDetailCustomerId);
+      saveData(db);
+      closeModal('modal-customer-detail');
+      renderCustomers();
+      populateCustomerSelects();
+      renderHome();
+      showToast('مشتری حذف شد');
+    }
+
+    function openTxModalForCustomer() {
+      closeModal('modal-customer-detail');
+      openTxModal(null, currentDetailCustomerId);
+    }
+
+    // ========== Transactions ==========
+    let currentTxType = 'sale';
+
+    function setTxType(btn) {
+      document.querySelectorAll('#modal-tx .tabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTxType = btn.dataset.type;
+    }
+
+    function openTxModal(id = null, preselectCustomer = null) {
+      document.getElementById('edit-tx-id').value = id || '';
+      document.getElementById('tx-modal-title').textContent = id ? 'ویرایش تراکنش' : 'ثبت فروش';
+      populateCustomerSelects();
+      currentTxType = 'sale';
+      document.querySelectorAll('#modal-tx .tabs button').forEach(b => {
+        b.classList.toggle('active', b.dataset.type === 'sale');
+      });
+      if (id) {
+        const t = db.transactions.find(x => x.id === id);
+        if (t) {
+          document.getElementById('tx-customer').value = t.customerId;
+          document.getElementById('tx-amount').value = t.amount;
+          document.getElementById('tx-item').value = t.item || '';
+          document.getElementById('tx-desc').value = t.desc || '';
+          document.getElementById('tx-date').value = jalaaliToString(t.date);
+          currentTxType = t.type || 'sale';
+          document.querySelectorAll('#modal-tx .tabs button').forEach(b => {
+            b.classList.toggle('active', b.dataset.type === currentTxType);
+          });
+        }
+      } else {
+        document.getElementById('tx-amount').value = '';
+        document.getElementById('tx-item').value = '';
+        document.getElementById('tx-desc').value = '';
+        // تاریخ شمسی امروز به صورت خودکار پر شود
+        document.getElementById('tx-date').value = jalaaliToString(todayJalaali());
+        if (preselectCustomer) document.getElementById('tx-customer').value = preselectCustomer;
+      }
+      document.getElementById('modal-tx').classList.add('show');
+    }
+
+    function saveTx() {
+      const customerId = document.getElementById('tx-customer').value;
+      if (!customerId) { showToast('مشتری را انتخاب کنید'); return; }
+      const amountRaw = toEnglishDigits(document.getElementById('tx-amount').value).replace(/[,٬\s]/g, '');
+      const amount = Number(amountRaw);
+      if (!amount || amount <= 0) { showToast('مبلغ معتبر وارد کنید'); return; }
+      const item = document.getElementById('tx-item').value.trim();
+      if (!item && currentTxType === 'sale') { showToast('جنس فروخته‌شده را وارد کنید'); return; }
+      const desc = document.getElementById('tx-desc').value.trim();
+      const date = parseJalaali(document.getElementById('tx-date').value);
+      const id = document.getElementById('edit-tx-id').value;
+      const payload = {
+        customerId,
+        amount,
+        item: item || (currentTxType === 'payment' ? 'دریافت بدهی' : ''),
+        desc,
+        date,
+        type: currentTxType,
+        timestamp: Date.now()
+      };
+      if (id) {
+        const idx = db.transactions.findIndex(x => x.id === id);
+        if (idx >= 0) db.transactions[idx] = { ...db.transactions[idx], ...payload };
+      } else {
+        db.transactions.push({ id: uid(), ...payload });
+      }
+      saveData(db);
+      closeModal('modal-tx');
+      renderHome();
+      renderTransactions();
+      populateCustomerSelects();
+      showToast('تراکنش ذخیره شد');
+    }
+
+    function deleteTx(id) {
+      if (!confirm('حذف این تراکنش؟')) return;
+      db.transactions = db.transactions.filter(t => t.id !== id);
+      saveData(db);
+      renderHome();
+      renderTransactions();
+      if (document.getElementById('modal-customer-detail').classList.contains('show')) {
+        showCustomerDetail(currentDetailCustomerId);
+      }
+      showToast('تراکنش حذف شد');
+    }
+
+    function txListItem(t) {
+      const c = db.customers.find(x => x.id === t.customerId);
+      const name = c ? c.name : 'نامشخص';
+      const sign = t.type === 'payment' ? '+' : '';
+      const cls = t.type === 'payment' ? 'plus' : 'minus';
+      const typeLabel = t.type === 'payment' ? 'دریافت' : 'فروش';
+      return `<li class="list-item">
+        <div class="info">
+          <div class="name">${escapeHtml(t.item || typeLabel)}</div>
+          <div class="meta">${escapeHtml(name)} · ${jalaaliLabel(t.date)} · <span class="badge">${typeLabel}</span></div>
+          ${t.desc ? `<div class="meta">${escapeHtml(t.desc)}</div>` : ''}
+        </div>
+        <div style="text-align:left">
+          <div class="amount ${cls}">${sign}${formatMoney(t.amount)}</div>
+          <div class="actions" style="justify-content:flex-end;margin-top:4px">
+            <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();openTxModal('${t.id}')">ویرایش</button>
+            <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteTx('${t.id}')">حذف</button>
+          </div>
+        </div>
+      </li>`;
+    }
+
+    function renderTransactions() {
+      const fc = document.getElementById('filter-customer').value;
+      const fm = document.getElementById('filter-month').value;
+      let list = [...db.transactions].sort((a, b) => b.timestamp - a.timestamp);
+      if (fc) list = list.filter(t => t.customerId === fc);
+      if (fm) list = list.filter(t => monthKey(t.date) === fm);
+      const ul = document.getElementById('tx-list');
+      if (!list.length) {
+        ul.innerHTML = `<div class="empty">تراکنشی یافت نشد</div>`;
+        return;
+      }
+      ul.innerHTML = list.map(t => txListItem(t)).join('');
+    }
+
+    function populateCustomerSelects() {
+      const opts = db.customers
+        .sort((a, b) => a.name.localeCompare(b.name, 'fa'))
+        .map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+        .join('');
+      const sel = document.getElementById('tx-customer');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">انتخاب مشتری...</option>' + opts;
+      if (prev) sel.value = prev;
+
+      const filter = document.getElementById('filter-customer');
+      const prevF = filter.value;
+      filter.innerHTML = '<option value="">همه مشتریان</option>' + opts;
+      if (prevF) filter.value = prevF;
+
+      // months for filter
+      const months = [...new Set(db.transactions.map(t => monthKey(t.date)))].sort().reverse();
+      const mf = document.getElementById('filter-month');
+      const prevM = mf.value;
+      mf.innerHTML = '<option value="">همه ماه‌ها</option>' + months.map(m => `<option value="${m}">${monthName(m)}</option>`).join('');
+      if (prevM) mf.value = prevM;
+    }
+
+    // ========== Home & Charts ==========
+    let weekChart = null;
+    let monthsChart = null;
+
+    function renderHome() {
+      const today = todayJalaali();
+      document.getElementById('today-date').textContent = jalaaliLabel(today);
+
+      const todayKey = jalaaliToString(today);
+      const todayTx = db.transactions.filter(t => jalaaliToString(t.date) === todayKey && t.type === 'sale');
+      const todaySum = todayTx.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      document.getElementById('today-sales').textContent = formatMoneyPlain(todaySum);
+      document.getElementById('today-count').textContent = toPersianDigits(todayTx.length);
+
+      const mk = monthKey(today);
+      document.getElementById('current-month-label').textContent = monthName(mk);
+      const monthTx = db.transactions.filter(t => monthKey(t.date) === mk && t.type === 'sale');
+      const monthSum = monthTx.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      document.getElementById('month-sales').textContent = formatMoneyPlain(monthSum);
+      document.getElementById('month-count').textContent = toPersianDigits(monthTx.length);
+
+      // recent
+      const recent = [...db.transactions].sort((a, b) => b.timestamp - a.timestamp).slice(0, 5);
+      const ul = document.getElementById('recent-list');
+      if (!recent.length) {
+        ul.innerHTML = '<div class="empty" style="padding:20px">هنوز تراکنشی ثبت نشده</div>';
+      } else {
+        ul.innerHTML = recent.map(t => {
+          const c = db.customers.find(x => x.id === t.customerId);
+          return `<li class="list-item">
+            <div class="info">
+              <div class="name">${escapeHtml(t.item || 'تراکنش')}</div>
+              <div class="meta">${c ? escapeHtml(c.name) : '—'} · ${jalaaliLabel(t.date)}</div>
+            </div>
+            <div class="amount ${t.type === 'payment' ? 'plus' : 'minus'}">${formatMoney(t.amount)}</div>
+          </li>`;
+        }).join('');
+      }
+
+      renderWeekChart();
+      renderMonthsChart();
+    }
+
+    function renderWeekChart() {
+      const labels = [];
+      const data = [];
+      const today = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        const j = jalaali.toJalaali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+        const key = jalaaliToString(j);
+        labels.push(toPersianDigits(j.jd + '/' + j.jm));
+        const sum = db.transactions
+          .filter(t => jalaaliToString(t.date) === key && t.type === 'sale')
+          .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        data.push(sum);
+      }
+      const ctx = document.getElementById('chart-week').getContext('2d');
+      if (weekChart) weekChart.destroy();
+      weekChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'فروش',
+            data,
+            backgroundColor: 'rgba(34, 211, 238, 0.6)',
+            borderColor: '#22d3ee',
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { color: '#94a3b8', font: { family: 'Vazirmatn' } },
+              grid: { color: 'rgba(255,255,255,0.06)' }
+            },
+            x: {
+              ticks: { color: '#94a3b8', font: { family: 'Vazirmatn' } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function renderMonthsChart() {
+      const map = {};
+      db.transactions.filter(t => t.type === 'sale').forEach(t => {
+        const k = monthKey(t.date);
+        map[k] = (map[k] || 0) + (Number(t.amount) || 0);
+      });
+      const keys = Object.keys(map).sort().slice(-6);
+      const labels = keys.map(monthName);
+      const data = keys.map(k => map[k]);
+      const ctx = document.getElementById('chart-months').getContext('2d');
+      if (monthsChart) monthsChart.destroy();
+      monthsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'فروش ماهانه',
+            data,
+            borderColor: '#22d3ee',
+            backgroundColor: 'rgba(34, 211, 238, 0.15)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { color: '#94a3b8', font: { family: 'Vazirmatn' } },
+              grid: { color: 'rgba(255,255,255,0.06)' }
+            },
+            x: {
+              ticks: { color: '#94a3b8', font: { family: 'Vazirmatn', size: 11 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    // ========== PDF ==========
+    function populateReportMonths() {
+      const months = [...new Set(db.transactions.map(t => monthKey(t.date)))].sort().reverse();
+      const sel = document.getElementById('report-month');
+      if (!months.length) {
+        sel.innerHTML = '<option value="">ماه موجود نیست</option>';
+        return;
+      }
+      sel.innerHTML = months.map(m => `<option value="${m}">${monthName(m)}</option>`).join('');
+    }
+
+    async function generateMonthlyPDF() {
+      const mk = document.getElementById('report-month').value;
+      if (!mk) { showToast('ماهی انتخاب نشده'); return; }
+      const txs = db.transactions
+        .filter(t => monthKey(t.date) === mk)
+        .sort((a, b) => {
+          const da = a.date.jy * 10000 + a.date.jm * 100 + a.date.jd;
+          const db_ = b.date.jy * 10000 + b.date.jm * 100 + b.date.jd;
+          return da - db_;
+        });
+      const sales = txs.filter(t => t.type === 'sale');
+      const total = sales.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+      const area = document.getElementById('pdf-area');
+      area.innerHTML = `
+        <div style="text-align:center;margin-bottom:24px">
+          <h1 style="margin:0;font-size:22px">گزارش ماهانه حساب دفتری</h1>
+          <p style="margin:8px 0 0;color:#555">${monthName(mk)}</p>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:20px;padding:12px;background:#f1f5f9;border-radius:8px">
+          <div>تعداد فروش: <strong>${toPersianDigits(sales.length)}</strong></div>
+          <div>مجموع فروش: <strong>${formatMoney(total)}</strong></div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead>
+            <tr style="background:#0f172a;color:#fff">
+              <th style="padding:10px;text-align:right">تاریخ</th>
+              <th style="padding:10px;text-align:right">مشتری</th>
+              <th style="padding:10px;text-align:right">جنس</th>
+              <th style="padding:10px;text-align:right">مبلغ</th>
+              <th style="padding:10px;text-align:right">توضیحات</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${txs.map((t, i) => {
+              const c = db.customers.find(x => x.id === t.customerId);
+              const bg = i % 2 ? '#f8fafc' : '#fff';
+              return `<tr style="background:${bg}">
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0">${jalaaliLabel(t.date)}</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0">${escapeHtml(c?.name || '—')}</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0">${escapeHtml(t.item || (t.type === 'payment' ? 'دریافت بدهی' : '—'))}</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0;direction:ltr;text-align:left">${formatMoney(t.amount)}</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0">${escapeHtml(t.desc || '')}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+        <p style="margin-top:24px;font-size:12px;color:#64748b;text-align:center">تولید شده توسط برنامه حساب دفتری · ${jalaaliLabel(todayJalaali())}</p>
+      `;
+
+      showToast('در حال ساخت PDF...');
+      try {
+        const canvas = await html2canvas(area, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = pageWidth - 20;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        let heightLeft = imgHeight;
+        let position = 10;
+        pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+        heightLeft -= (pageHeight - 20);
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight + 10;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+          heightLeft -= (pageHeight - 20);
+        }
+        const fileName = `گزارش-${mk}.pdf`;
+        pdf.save(fileName);
+        showToast('PDF دانلود شد');
+      } catch (err) {
+        console.error(err);
+        showToast('خطا در ساخت PDF. از چاپ مرورگر استفاده کنید.');
+        // fallback: open print
+        const w = window.open('', '_blank');
+        w.document.write(`<html dir="rtl"><head><title>گزارش</title><link href="https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap" rel="stylesheet"><style>body{font-family:Vazirmatn,sans-serif;padding:20px}</style></head><body>${area.innerHTML}</body></html>`);
+        w.document.close();
+        w.focus();
+        setTimeout(() => w.print(), 500);
+      }
+    }
+
+    async function generateCustomerPDF() {
+      if (!currentDetailCustomerId) return;
+      const c = db.customers.find(x => x.id === currentDetailCustomerId);
+      if (!c) return;
+
+      const txs = db.transactions
+        .filter(t => t.customerId === currentDetailCustomerId)
+        .sort((a, b) => {
+          const da = a.date.jy * 10000 + a.date.jm * 100 + a.date.jd;
+          const db_ = b.date.jy * 10000 + b.date.jm * 100 + b.date.jd;
+          return da - db_;
+        });
+
+      const sales = txs.filter(t => t.type === 'sale');
+      const payments = txs.filter(t => t.type === 'payment');
+      const totalSales = sales.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const totalPayments = payments.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const balance = totalSales - totalPayments;
+      const balanceText = balance > 0
+        ? `بدهکار: ${formatMoney(balance)}`
+        : (balance < 0 ? `بستانکار: ${formatMoney(-balance)}` : 'تسویه کامل');
+
+      const area = document.getElementById('pdf-area');
+      area.innerHTML = `
+        <div style="text-align:center;margin-bottom:20px">
+          <h1 style="margin:0;font-size:22px">صورتحساب مشتری</h1>
+          <p style="margin:8px 0 0;color:#555;font-size:16px">${escapeHtml(c.name)}</p>
+        </div>
+        <div style="margin-bottom:16px;padding:12px;background:#f1f5f9;border-radius:8px;font-size:13px">
+          ${c.phone ? `<div>تلفن: ${toPersianDigits(c.phone)}</div>` : ''}
+          ${c.note ? `<div style="margin-top:4px">${escapeHtml(c.note)}</div>` : ''}
+          <div style="margin-top:8px;font-weight:700;font-size:15px">${balanceText}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:16px;padding:10px;background:#e0f2fe;border-radius:8px;font-size:13px">
+          <div>مجموع فروش: <strong>${formatMoney(totalSales)}</strong></div>
+          <div>مجموع دریافت: <strong>${formatMoney(totalPayments)}</strong></div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead>
+            <tr style="background:#0f172a;color:#fff">
+              <th style="padding:8px;text-align:right">تاریخ</th>
+              <th style="padding:8px;text-align:right">نوع</th>
+              <th style="padding:8px;text-align:right">جنس / شرح</th>
+              <th style="padding:8px;text-align:right">مبلغ</th>
+              <th style="padding:8px;text-align:right">توضیحات</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${txs.length ? txs.map((t, i) => {
+              const bg = i % 2 ? '#f8fafc' : '#fff';
+              const typeLabel = t.type === 'payment' ? 'دریافت' : 'فروش';
+              return `<tr style="background:${bg}">
+                <td style="padding:7px;border-bottom:1px solid #e2e8f0">${jalaaliLabel(t.date)}</td>
+                <td style="padding:7px;border-bottom:1px solid #e2e8f0">${typeLabel}</td>
+                <td style="padding:7px;border-bottom:1px solid #e2e8f0">${escapeHtml(t.item || '—')}</td>
+                <td style="padding:7px;border-bottom:1px solid #e2e8f0;direction:ltr;text-align:left">${formatMoney(t.amount)}</td>
+                <td style="padding:7px;border-bottom:1px solid #e2e8f0">${escapeHtml(t.desc || '')}</td>
+              </tr>`;
+            }).join('') : '<tr><td colspan="5" style="padding:20px;text-align:center;color:#64748b">تراکنشی ثبت نشده</td></tr>'}
+          </tbody>
+        </table>
+        <p style="margin-top:24px;font-size:11px;color:#64748b;text-align:center">
+          تولید شده توسط برنامه حساب دفتری · ${jalaaliLabel(todayJalaali())}
+        </p>
+      `;
+
+      showToast('در حال ساخت PDF مشتری...');
+      try {
+        const canvas = await html2canvas(area, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = pageWidth - 20;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        let heightLeft = imgHeight;
+        let position = 10;
+        pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+        heightLeft -= (pageHeight - 20);
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight + 10;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+          heightLeft -= (pageHeight - 20);
+        }
+        const safeName = (c.name || 'customer').replace(/[\\/:*?"<>|]/g, '-').slice(0, 30);
+        pdf.save(`صورتحساب-${safeName}.pdf`);
+        showToast('PDF مشتری دانلود شد');
+      } catch (err) {
+        console.error(err);
+        showToast('خطا در ساخت PDF. از چاپ مرورگر استفاده کنید.');
+        const w = window.open('', '_blank');
+        w.document.write(`<html dir="rtl"><head><title>صورتحساب ${escapeHtml(c.name)}</title><link href="https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap" rel="stylesheet"><style>body{font-family:Vazirmatn,sans-serif;padding:20px}</style></head><body>${area.innerHTML}</body></html>`);
+        w.document.close();
+        w.focus();
+        setTimeout(() => w.print(), 500);
+      }
+    }
+
+    // ========== Backup ==========
+    function exportJSON() {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        exportedAtShamsi: jalaaliToString(todayJalaali()),
+        customers: db.customers,
+        transactions: db.transactions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `پشتیبان-حساب-دفتری-${jalaaliToString(todayJalaali()).replace(/\//g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('فایل پشتیبان کامل دانلود شد');
+    }
+
+    function importJSON() {
+      document.getElementById('import-file').click();
+    }
+
+    function handleImport(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.customers) || !Array.isArray(data.transactions)) {
+            throw new Error('invalid');
+          }
+          if (!confirm('همه داده‌های فعلی پاک شده و داده‌های فایل جایگزین می‌شوند.\nآیا مطمئن هستید؟')) return;
+          db = {
+            customers: data.customers,
+            transactions: data.transactions
+          };
+          saveData(db);
+          renderHome();
+          renderCustomers();
+          populateCustomerSelects();
+          populateReportMonths();
+          showToast('بازیابی با موفقیت انجام شد');
+        } catch {
+          showToast('فایل پشتیبان نامعتبر است');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ========== Init ==========
+    document.getElementById('customer-search')?.addEventListener('input', renderCustomers);
+    document.getElementById('filter-customer')?.addEventListener('change', renderTransactions);
+    document.getElementById('filter-month')?.addEventListener('change', renderTransactions);
+
+    // close modals on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target === el) el.classList.remove('show');
+      });
+    });
+
+    populateCustomerSelects();
+    renderHome();
+  </script>
+</body>
+</html>
